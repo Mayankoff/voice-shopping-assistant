@@ -74,6 +74,19 @@ export interface ProductMatch {
 
 export const MATCH_THRESHOLD = 0.56
 
+/**
+ * A fuzzy match normally has to agree on the first character.
+ *
+ * Edit distance alone cannot separate a real recogniser slip from an unrelated
+ * word: "melk"/"milk" and "dragonfruit"/"grapefruit" score within 0.01 of each
+ * other, but only the first is a correction worth making. Recognisers rarely
+ * mangle the opening phoneme while getting the rest right, so a differing first
+ * letter is strong evidence of a genuinely different word. A very strong score
+ * still wins on its own, which keeps prefix typos ("aubergine"/"eggplant"-style
+ * near-misses) reachable.
+ */
+const STRONG_MATCH = 0.75
+
 function containsWord(haystack: string, needle: string): boolean {
   return new RegExp(`(?<![\\p{L}\\d])${escapeRegex(needle)}(?![\\p{L}\\d])`, 'u').test(haystack)
 }
@@ -122,7 +135,10 @@ export function matchProducts(query: string, locale: LocaleCode, limit = 3): Pro
       score = 0.78 + Math.min(q.length / alias.length, 1) * 0.12
     } else if (aliasLocale === locale) {
       const sim = similarity(q, alias)
-      if (sim >= MATCH_THRESHOLD) score = sim * 0.9
+      const sharesOpening = q[0] === alias[0]
+      if (sim >= MATCH_THRESHOLD && (sharesOpening || sim >= STRONG_MATCH)) {
+        score = sim * 0.9
+      }
     }
 
     if (score > 0) consider(productId, Math.min(score + localeBoost, 1), alias)

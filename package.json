@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b --noEmit",
+    "lint": "oxlint"
   },
   "dependencies": {
     "react": "^19.2.8",
@@ -25,5 +28,6 @@
     "typescript": "~6.0.2",
     "vite": "^8.2.0",
     "vitest": "^4.1.11"
-  }
+  },
+  "description": "Voice-controlled shopping list with smart suggestions, multilingual commands and voice search."
 }
