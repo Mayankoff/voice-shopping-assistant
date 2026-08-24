@@ -51,15 +51,17 @@ export function PersistenceWarning() {
 }
 
 export function ToastBar({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
+  // `bottom-44` clears the fixed voice dock on small screens; from `lg` the
+  // dock is a static sidebar card and the toast can sit at the bottom edge.
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-44 z-50 flex justify-center px-4 lg:bottom-6"
     >
       <div
         className={[
-          'animate-rise pointer-events-auto flex items-center gap-3 rounded-full px-4 py-2 text-sm shadow-lg',
+          'animate-rise pointer-events-auto flex items-center gap-3 rounded-full px-4 py-2 text-sm shadow-lift',
           toast.ok
             ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
             : 'bg-red-600 text-white',

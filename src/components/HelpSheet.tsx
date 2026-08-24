@@ -1,28 +1,10 @@
+import { EXAMPLES } from '../data/examples'
 import { LOCALE_LABELS, type LocaleCode } from '../types'
 
 interface Props {
   locale: LocaleCode
   onClose: () => void
   onTry: (phrase: string) => void
-}
-
-const EXAMPLES: Record<LocaleCode, Array<{ group: string; phrases: string[] }>> = {
-  en: [
-    { group: 'Add', phrases: ['add milk', 'I need 2 litres of milk', 'buy 5 oranges', 'we are out of coffee'] },
-    { group: 'Remove & update', phrases: ['remove milk from my list', 'change eggs to 3', 'I already bought bread'] },
-    { group: 'Search', phrases: ['find organic apples', 'toothpaste under $5', 'find chocolate between 2 and 6'] },
-    { group: 'Other', phrases: ['what is on my list', 'alternatives to milk', 'clear my list', 'undo'] },
-  ],
-  hi: [
-    { group: 'जोड़ें', phrases: ['दूध जोड़ो', 'मुझे सेब चाहिए', 'दो लीटर दूध जोड़ो'] },
-    { group: 'हटाएँ', phrases: ['दूध हटा दो', 'टमाटर निकालो'] },
-    { group: 'खोजें', phrases: ['चावल ढूंढो', 'लिस्ट पढ़ो'] },
-  ],
-  es: [
-    { group: 'Añadir', phrases: ['agrega leche', 'necesito manzanas', 'compra tres botellas de agua'] },
-    { group: 'Quitar', phrases: ['quita la leche de mi lista'] },
-    { group: 'Buscar', phrases: ['busca pan integral', 'busca queso menos de 6', 'lee mi lista'] },
-  ],
 }
 
 export function HelpSheet({ locale, onClose, onTry }: Props) {

@@ -1,11 +1,19 @@
 import { useMemo } from 'react'
-import { CATEGORY_ORDER, type Category, type ShoppingItem } from '../types'
+import { getProduct } from '../data/catalog'
+import { CATEGORY_ORDER, type Category, type LocaleCode, type ShoppingItem } from '../types'
+import { EmptyState } from './EmptyState'
 
 interface Props {
   items: ShoppingItem[]
+  locale: LocaleCode
+  voiceSupported: boolean
+  canUndo: boolean
   onToggle: (id: string) => void
   onRemove: (id: string) => void
   onQuantity: (id: string, quantity: number) => void
+  onClear: () => void
+  onUndo: () => void
+  onTry: (phrase: string) => void
 }
 
 const CATEGORY_ICONS: Record<Category, string> = {
@@ -32,16 +40,16 @@ function QuantityStepper({
   const showUnit = item.unit && item.unit !== 'unit'
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60">
       <button
         type="button"
         onClick={() => onQuantity(item.id, item.quantity - 1)}
         aria-label={`Decrease ${item.name}`}
-        className="h-7 w-7 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+        className="flex h-7 w-7 items-center justify-center rounded-l-lg text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
       >
         −
       </button>
-      <span className="min-w-14 text-center text-sm tabular-nums text-slate-700 dark:text-slate-300">
+      <span className="min-w-13 px-1 text-center text-xs font-medium tabular-nums text-slate-700 dark:text-slate-200">
         {item.quantity}
         {showUnit ? ` ${item.unit}` : ''}
       </span>
@@ -49,7 +57,7 @@ function QuantityStepper({
         type="button"
         onClick={() => onQuantity(item.id, item.quantity + 1)}
         aria-label={`Increase ${item.name}`}
-        className="h-7 w-7 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+        className="flex h-7 w-7 items-center justify-center rounded-r-lg text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
       >
         +
       </button>
@@ -57,7 +65,18 @@ function QuantityStepper({
   )
 }
 
-export function ShoppingList({ items, onToggle, onRemove, onQuantity }: Props) {
+export function ShoppingList({
+  items,
+  locale,
+  voiceSupported,
+  canUndo,
+  onToggle,
+  onRemove,
+  onQuantity,
+  onClear,
+  onUndo,
+  onTry,
+}: Props) {
   const grouped = useMemo(() => {
     const map = new Map<Category, ShoppingItem[]>()
     for (const item of items) {
@@ -73,53 +92,109 @@ export function ShoppingList({ items, onToggle, onRemove, onQuantity }: Props) {
     }))
   }, [items])
 
+  // Rough basket value from the catalog's average prices. Labelled as an
+  // estimate because the catalog is static reference data, not live pricing.
+  const estimate = useMemo(
+    () =>
+      items.reduce((total, item) => {
+        const price = getProduct(item.productId)?.avgPrice
+        return price ? total + price * item.quantity : total
+      }, 0),
+    [items],
+  )
+
   if (items.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Your list is empty. Try saying <span className="font-medium">“add milk and eggs”</span>.
-        </p>
-      </div>
-    )
+    return <EmptyState locale={locale} supported={voiceSupported} onTry={onTry} />
   }
 
-  const remaining = items.filter((i) => !i.purchased).length
+  const purchased = items.filter((i) => i.purchased).length
+  const progress = Math.round((purchased / items.length) * 100)
 
   return (
-    <section aria-label="Shopping list">
-      <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold text-slate-700 dark:text-slate-300">Your list</h2>
-        <span className="text-xs text-slate-500 dark:text-slate-500">
-          {remaining} of {items.length} left
-        </span>
+    <section aria-label="Shopping list" className="space-y-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-card dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Your list</h2>
+          <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+            {purchased} of {items.length} picked up
+            {estimate > 0 && (
+              <>
+                {' · '}
+                <span className="font-medium text-slate-700 dark:text-slate-200">
+                  ~${estimate.toFixed(2)}
+                </span>
+              </>
+            )}
+          </span>
+        </div>
+
+        <div
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+          role="progressbar"
+          aria-valuenow={progress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Shopping progress"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-600 transition-[width] duration-500 ease-out"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={!canUndo}
+            className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            Undo
+          </button>
+          <button
+            type="button"
+            onClick={onClear}
+            className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-slate-700 dark:text-slate-300 dark:hover:border-red-900 dark:hover:bg-red-950/40 dark:hover:text-red-300"
+          >
+            Clear list
+          </button>
+        </div>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {grouped.map(({ category, items: bucket }) => (
           <div key={category}>
-            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-500">
+            <h3 className="mb-1.5 flex items-center gap-1.5 px-1 text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
               <span aria-hidden>{CATEGORY_ICONS[category]}</span>
               {category}
+              <span className="ml-auto text-[11px] font-normal tabular-nums text-slate-400 dark:text-slate-600">
+                {bucket.length}
+              </span>
             </h3>
 
-            <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+            <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
               {bucket.map((item) => (
                 <li
                   key={item.id}
-                  className="animate-rise flex items-center gap-3 px-3 py-2.5"
+                  className={[
+                    'animate-rise group flex items-center gap-3 px-3 py-2.5 transition-colors',
+                    item.purchased
+                      ? 'bg-slate-50/60 dark:bg-slate-900/60'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
+                  ].join(' ')}
                 >
                   <input
                     type="checkbox"
                     checked={item.purchased}
                     onChange={() => onToggle(item.id)}
                     aria-label={`Mark ${item.name} as bought`}
-                    className="h-5 w-5 shrink-0 accent-brand-600"
+                    className="h-5 w-5 shrink-0 cursor-pointer rounded accent-brand-600"
                   />
 
                   <div className="min-w-0 flex-1">
                     <p
                       className={[
-                        'truncate text-sm font-medium',
+                        'truncate text-sm font-medium transition-colors',
                         item.purchased
                           ? 'text-slate-400 line-through dark:text-slate-600'
                           : 'text-slate-800 dark:text-slate-100',
@@ -128,8 +203,15 @@ export function ShoppingList({ items, onToggle, onRemove, onQuantity }: Props) {
                       {item.name}
                     </p>
                     {(item.brand || item.attributes.length > 0) && (
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-500">
-                        {[item.brand, ...item.attributes].filter(Boolean).join(' · ')}
+                      <p className="mt-0.5 flex flex-wrap gap-1">
+                        {[item.brand, ...item.attributes].filter(Boolean).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                          >
+                            {tag}
+                          </span>
+                        ))}
                       </p>
                     )}
                   </div>
@@ -140,7 +222,7 @@ export function ShoppingList({ items, onToggle, onRemove, onQuantity }: Props) {
                     type="button"
                     onClick={() => onRemove(item.id)}
                     aria-label={`Remove ${item.name}`}
-                    className="shrink-0 rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+                    className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-red-50 hover:text-red-600 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:outline-none sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 dark:text-slate-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
                   >
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden>
                       <path

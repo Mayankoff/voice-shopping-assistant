@@ -25,16 +25,16 @@ export function SuggestionRail({ suggestions, onAdd, onDismiss }: Props) {
 
   return (
     <section aria-label="Suggestions">
-      <h2 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+      <h2 className="mb-2 px-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
         Suggested for you
       </h2>
 
       {/* Horizontal scroll keeps the rail one row tall on a phone. */}
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
+      <ul className="scrollbar-slim -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-2">
         {suggestions.map((suggestion) => (
           <li
             key={suggestion.id}
-            className={`animate-rise w-44 shrink-0 rounded-xl border p-3 ${KIND_STYLES[suggestion.kind]}`}
+            className={`animate-rise flex w-44 shrink-0 flex-col rounded-2xl border p-3 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift ${KIND_STYLES[suggestion.kind]}`}
           >
             <div className="flex items-start justify-between gap-1">
               <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
@@ -60,14 +60,14 @@ export function SuggestionRail({ suggestions, onAdd, onDismiss }: Props) {
             <p className="mt-0.5 text-sm font-medium text-slate-800 dark:text-slate-100">
               {suggestion.name}
             </p>
-            <p className="mt-0.5 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">
+            <p className="mt-0.5 line-clamp-2 grow text-xs text-slate-600 dark:text-slate-400">
               {suggestion.reason}
             </p>
 
             <button
               type="button"
               onClick={() => onAdd(suggestion)}
-              className="mt-2 w-full rounded-lg bg-slate-900 py-1.5 text-xs font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+              className="mt-2.5 w-full rounded-lg bg-slate-900 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:outline-none dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
             >
               Add to list
             </button>
