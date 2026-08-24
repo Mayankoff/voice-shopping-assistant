@@ -26,6 +26,33 @@
   color-scheme: light;
 }
 
+/*
+ * Tailwind sizes everything in rem, so raising the root font size scales type,
+ * spacing and radii together — the app grows on a large monitor instead of
+ * sitting small in the middle of it.
+ *
+ * Breakpoints are unaffected: rem inside a media query always resolves against
+ * the initial 16px root, never the declared value, so the layout still switches
+ * at the same physical widths.
+ */
+@media (min-width: 1536px) {
+  :root {
+    font-size: 17.5px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    font-size: 19px;
+  }
+}
+
+@media (min-width: 2560px) {
+  :root {
+    font-size: 21px;
+  }
+}
+
 :root:is(.dark) {
   color-scheme: dark;
 }

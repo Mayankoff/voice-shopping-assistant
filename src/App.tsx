@@ -91,7 +91,7 @@ export default function App() {
   return (
     <div className="min-h-full">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-slate-100/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-[100rem] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden
@@ -143,7 +143,7 @@ export default function App() {
 
       {/* Sidebar holds the voice console, which is CSS-repositioned into a fixed
           bottom dock below `lg`. The main column reserves room for that dock. */}
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mx-auto grid max-w-[100rem] gap-6 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_21rem] xl:gap-8 2xl:grid-cols-[minmax(0,1fr)_24rem]">
         <main className="order-2 min-w-0 space-y-4 pb-48 lg:order-1 lg:pb-10">
           {persistenceBroken && <PersistenceWarning />}
           {showError && recognition.error && (

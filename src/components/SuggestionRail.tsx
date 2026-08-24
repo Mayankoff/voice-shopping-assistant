@@ -78,12 +78,14 @@ export function SuggestionRail({
       </div>
 
       {open && (
-        /* Horizontal scroll keeps the rail one row tall on a phone. */
-        <ul className="scrollbar-slim -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-2">
+        /* One scrolling row on a phone, where vertical space is the scarce
+           resource; a wrapping grid from `sm` up, where horizontal room is
+           plentiful and a cut-off card just looks broken. */
+        <ul className="scrollbar-slim -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 2xl:grid-cols-4">
           {suggestions.map((suggestion) => (
             <li
               key={suggestion.id}
-              className={`animate-rise flex w-40 shrink-0 flex-col rounded-2xl border p-2.5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift ${KIND_STYLES[suggestion.kind]}`}
+              className={`animate-rise flex w-40 shrink-0 flex-col rounded-2xl border p-2.5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift sm:w-auto ${KIND_STYLES[suggestion.kind]}`}
             >
               <div className="flex items-start justify-between gap-1">
                 <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
