@@ -2,7 +2,7 @@
 
 A voice-controlled shopping list with smart suggestions, multilingual commands and voice-driven catalog search. Speak or type — every feature works both ways.
 
-**Live app:** _add your deployment URL here after the first deploy_
+**Live app:** https://voice-shopping-assistant-sage.vercel.app
 
 > **Reviewers:** if voice is inconvenient, or you are on Firefox, use the text box under the microphone. It runs the exact same parser — nothing is voice-only. Tap **Commands** in the header for a list of phrases you can run with one tap.
 
