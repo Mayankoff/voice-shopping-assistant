@@ -186,15 +186,6 @@ describe('multilingual commands reach the same state', () => {
     expect(store().items).toHaveLength(0)
   })
 
-  it('adds in Spanish', () => {
-    useShoppingStore.setState({ locale: 'es' })
-    say('compra tres botellas de agua', 'es')
-
-    const [item] = store().items
-    expect(item.name).toBe('Bottled Water')
-    expect(item.quantity).toBe(3)
-    expect(item.unit).toBe('bottle')
-  })
 })
 
 describe('unparseable input', () => {

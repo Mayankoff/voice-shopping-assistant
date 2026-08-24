@@ -1,17 +1,15 @@
 /** Supported speech-recognition locales. Adding one means adding a locale pack. */
-export type LocaleCode = 'en' | 'hi' | 'es'
+export type LocaleCode = 'en' | 'hi'
 
 /** BCP-47 tags handed to the Web Speech API. */
 export const LOCALE_TAGS: Record<LocaleCode, string> = {
   en: 'en-US',
   hi: 'hi-IN',
-  es: 'es-ES',
 }
 
 export const LOCALE_LABELS: Record<LocaleCode, string> = {
   en: 'English',
   hi: 'हिन्दी',
-  es: 'Español',
 }
 
 export type Category =

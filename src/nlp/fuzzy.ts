@@ -101,8 +101,8 @@ function containsWord(haystack: string, needle: string): boolean {
  * Exact and containment matches are searched across every locale, because real
  * speech code-switches ("add दूध" in an English session). Fuzzy repair is
  * restricted to the active locale: approximate matching across languages
- * produces nonsense, e.g. the English "mail" is a closer string to the Spanish
- * "maiz" than to "milk".
+ * produces nonsense: a romanised Hindi alias can sit closer to an unrelated
+ * English word than to the product the speaker meant.
  */
 export function matchProducts(query: string, locale: LocaleCode, limit = 3): ProductMatch[] {
   const q = stripLatinDiacritics(query.toLowerCase().trim())

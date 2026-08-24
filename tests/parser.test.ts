@@ -96,16 +96,6 @@ const CASES: Case[] = [
   { utterance: 'chawal jodo', locale: 'hi', intent: 'ADD_ITEM', productId: 'rice' },
   { utterance: 'do kilo aloo chahiye', locale: 'hi', intent: 'ADD_ITEM', productId: 'potato', quantity: 2, unit: 'kg' },
 
-  // --- Spanish --------------------------------------------------------------
-  { utterance: 'agrega leche', locale: 'es', intent: 'ADD_ITEM', productId: 'milk' },
-  { utterance: 'necesito manzanas', locale: 'es', intent: 'ADD_ITEM', productId: 'apple' },
-  { utterance: 'compra tres botellas de agua', locale: 'es', intent: 'ADD_ITEM', productId: 'water', quantity: 3, unit: 'bottle' },
-  { utterance: 'quita la leche de mi lista', locale: 'es', intent: 'REMOVE_ITEM', productId: 'milk' },
-  { utterance: 'busca pan integral', locale: 'es', intent: 'SEARCH_ITEM', productId: 'wheat-bread' },
-  { utterance: 'busca queso menos de 6', locale: 'es', intent: 'FILTER_PRICE', productId: 'cheese', priceMax: 6 },
-  { utterance: 'lee mi lista', locale: 'es', intent: 'READ_LIST' },
-  { utterance: 'ayuda', locale: 'es', intent: 'HELP' },
-  { utterance: 'una docena de huevos', locale: 'es', intent: 'ADD_ITEM', productId: 'eggs', quantity: 1, unit: 'dozen' },
 ]
 
 describe('parseCommand', () => {

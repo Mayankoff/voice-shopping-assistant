@@ -30,14 +30,6 @@ export const EXAMPLES: Record<LocaleCode, ExampleGroup[]> = {
     { group: 'हटाएँ', phrases: ['दूध हटा दो', 'टमाटर निकालो'] },
     { group: 'खोजें', phrases: ['चावल ढूंढो', 'लिस्ट पढ़ो'] },
   ],
-  es: [
-    {
-      group: 'Añadir',
-      phrases: ['agrega leche', 'necesito manzanas', 'compra tres botellas de agua'],
-    },
-    { group: 'Quitar', phrases: ['quita la leche de mi lista'] },
-    { group: 'Buscar', phrases: ['busca pan integral', 'busca queso menos de 6', 'lee mi lista'] },
-  ],
 }
 
 /**
@@ -49,5 +41,4 @@ export const EXAMPLES: Record<LocaleCode, ExampleGroup[]> = {
 export const QUICK_START: Record<LocaleCode, string[]> = {
   en: ['add milk and eggs', 'buy 2 litres of orange juice', 'find toothpaste under $5', 'I need organic apples'],
   hi: ['दूध जोड़ो', 'दो लीटर दूध जोड़ो', 'चावल ढूंढो', 'मुझे सेब चाहिए'],
-  es: ['agrega leche', 'compra tres botellas de agua', 'busca pan integral', 'necesito manzanas'],
 }

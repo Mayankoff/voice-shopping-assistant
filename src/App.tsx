@@ -16,7 +16,7 @@ import { buildSuggestions } from './services/suggestions'
 import { isPersistenceAvailable, useShoppingStore } from './store/useShoppingStore'
 import { LOCALE_LABELS, type LocaleCode, type Product, type Suggestion } from './types'
 
-const LOCALES: LocaleCode[] = ['en', 'hi', 'es']
+const LOCALES: LocaleCode[] = ['en', 'hi']
 
 export default function App() {
   const items = useShoppingStore((s) => s.items)
