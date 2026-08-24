@@ -1,5 +1,11 @@
 import { CATALOG, CATALOG_BY_ID, COMPLEMENTS } from '../data/catalog'
-import type { Product, PurchaseRecord, ShoppingItem, Suggestion } from '../types'
+import type {
+  Product,
+  PurchaseRecord,
+  ShoppingItem,
+  Suggestion,
+  SuggestionKind,
+} from '../types'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -140,6 +146,20 @@ export function complementSuggestions(items: ShoppingItem[]): Suggestion[] {
 }
 
 /**
+ * Per-kind quotas for the merged rail.
+ *
+ * A straight priority concatenation let replenishment fill every slot — it
+ * routinely produces more candidates than the rail can show, so the seasonal
+ * and complement engines were built but never visible. Quotas guarantee each
+ * engine a seat; leftovers still backfill in priority order.
+ */
+const QUOTAS: Array<{ kind: SuggestionKind; max: number }> = [
+  { kind: 'replenishment', max: 4 },
+  { kind: 'complement', max: 2 },
+  { kind: 'seasonal', max: 2 },
+]
+
+/**
  * Merges every engine into one ranked rail. Replenishment leads because it is
  * inferred from the user's own behaviour; generic seasonal picks trail.
  */
@@ -151,11 +171,32 @@ export function buildSuggestions(
   now = Date.now(),
 ): Suggestion[] {
   const hidden = new Set(dismissed)
-  return [
+  const pool = [
     ...replenishmentSuggestions(history, items, now),
     ...complementSuggestions(items),
     ...seasonalSuggestions(items, new Date(now)),
-  ]
-    .filter((s) => !hidden.has(s.id))
-    .slice(0, limit)
+  ].filter((s) => !hidden.has(s.id))
+
+  const picked: Suggestion[] = []
+  const taken = new Set<string>()
+
+  for (const { kind, max } of QUOTAS) {
+    for (const suggestion of pool) {
+      if (picked.length >= limit) break
+      if (suggestion.kind !== kind || taken.has(suggestion.id)) continue
+      picked.push(suggestion)
+      taken.add(suggestion.id)
+      if (picked.filter((s) => s.kind === kind).length >= max) break
+    }
+  }
+
+  // Backfill any unused capacity, preserving the pool's priority order.
+  for (const suggestion of pool) {
+    if (picked.length >= limit) break
+    if (taken.has(suggestion.id)) continue
+    picked.push(suggestion)
+    taken.add(suggestion.id)
+  }
+
+  return picked
 }

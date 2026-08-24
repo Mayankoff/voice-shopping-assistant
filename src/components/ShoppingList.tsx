@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { getProduct } from '../data/catalog'
 import { CATEGORY_ORDER, type Category, type LocaleCode, type ShoppingItem } from '../types'
 import { EmptyState } from './EmptyState'
@@ -77,19 +77,34 @@ export function ShoppingList({
   onUndo,
   onTry,
 }: Props) {
-  const grouped = useMemo(() => {
+  // Picked-up items are pulled out of the aisle groups entirely: once something
+  // is in the trolley it is noise while walking the shop, so it collects in a
+  // collapsed section at the bottom instead of sitting struck through in place.
+  const [doneOpen, setDoneOpen] = useState(false)
+
+  const { grouped, done } = useMemo(() => {
     const map = new Map<Category, ShoppingItem[]>()
+    const done: ShoppingItem[] = []
+
     for (const item of items) {
+      if (item.purchased) {
+        done.push(item)
+        continue
+      }
       const bucket = map.get(item.category) ?? []
       bucket.push(item)
       map.set(item.category, bucket)
     }
+
     // Fixed store-aisle order rather than insertion order, so the list reads
     // the way the shop is walked.
-    return CATEGORY_ORDER.filter((c) => map.has(c)).map((category) => ({
-      category,
-      items: map.get(category)!,
-    }))
+    return {
+      grouped: CATEGORY_ORDER.filter((c) => map.has(c)).map((category) => ({
+        category,
+        items: map.get(category)!,
+      })),
+      done,
+    }
   }, [items])
 
   // Rough basket value from the catalog's average prices. Labelled as an
@@ -176,12 +191,7 @@ export function ShoppingList({
               {bucket.map((item) => (
                 <li
                   key={item.id}
-                  className={[
-                    'animate-rise group flex items-center gap-3 px-3 py-2.5 transition-colors',
-                    item.purchased
-                      ? 'bg-slate-50/60 dark:bg-slate-900/60'
-                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/40',
-                  ].join(' ')}
+                  className="animate-rise group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
                 >
                   <input
                     type="checkbox"
@@ -192,14 +202,7 @@ export function ShoppingList({
                   />
 
                   <div className="min-w-0 flex-1">
-                    <p
-                      className={[
-                        'truncate text-sm font-medium transition-colors',
-                        item.purchased
-                          ? 'text-slate-400 line-through dark:text-slate-600'
-                          : 'text-slate-800 dark:text-slate-100',
-                      ].join(' ')}
-                    >
+                    <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
                       {item.name}
                     </p>
                     {(item.brand || item.attributes.length > 0) && (
@@ -238,6 +241,60 @@ export function ShoppingList({
             </ul>
           </div>
         ))}
+
+        {done.length > 0 && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setDoneOpen((o) => !o)}
+              aria-expanded={doneOpen}
+              className="mb-1.5 flex w-full items-center gap-1.5 px-1 text-xs font-semibold tracking-wide text-slate-500 uppercase transition hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            >
+              <span aria-hidden>✓</span>
+              Picked up
+              <span className="text-[11px] font-normal tabular-nums text-slate-400 dark:text-slate-600">
+                {done.length}
+              </span>
+              <span className="ml-auto text-[11px] font-normal normal-case">
+                {doneOpen ? 'Hide' : 'Show'}
+              </span>
+            </button>
+
+            {doneOpen && (
+              <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                {done.map((item) => (
+                  <li key={item.id} className="flex items-center gap-3 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      checked
+                      onChange={() => onToggle(item.id)}
+                      aria-label={`Move ${item.name} back to the list`}
+                      className="h-5 w-5 shrink-0 cursor-pointer rounded accent-brand-600"
+                    />
+                    <p className="min-w-0 flex-1 truncate text-sm text-slate-400 line-through dark:text-slate-600">
+                      {item.name}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onRemove(item.id)}
+                      aria-label={`Remove ${item.name}`}
+                      className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-red-50 hover:text-red-600 dark:text-slate-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                    >
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden>
+                        <path
+                          d="M6 6l12 12M18 6L6 18"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )

@@ -155,6 +155,7 @@ export default function App() {
               suggestions={substitutes}
               onAdd={addSuggestion}
               onDismiss={() => clearSearch()}
+              title="Alternatives"
             />
           )}
 
@@ -168,12 +169,6 @@ export default function App() {
             />
           )}
 
-          <SuggestionRail
-            suggestions={suggestions}
-            onAdd={addSuggestion}
-            onDismiss={dismissSuggestion}
-          />
-
           <ShoppingList
             items={items}
             locale={locale}
@@ -185,6 +180,13 @@ export default function App() {
             onClear={clearList}
             onUndo={undo}
             onTry={runPhrase}
+          />
+
+          <SuggestionRail
+            suggestions={suggestions}
+            onAdd={addSuggestion}
+            onDismiss={dismissSuggestion}
+            collapsible
           />
         </main>
 

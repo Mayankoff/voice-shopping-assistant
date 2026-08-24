@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildSuggestions,
   complementSuggestions,
   replenishmentSuggestions,
   seasonalSuggestions,
@@ -152,5 +153,52 @@ describe('categorization', () => {
 
   it('falls back to Other when nothing matches', () => {
     expect(categorize(null, 'zzzz')).toBe('Other')
+  })
+})
+
+describe('merged suggestion rail', () => {
+  // Eight overdue staples: more replenishment candidates than the rail can show.
+  const overdue: PurchaseRecord[] = [
+    'milk', 'bread', 'eggs', 'rice', 'coffee', 'onion', 'yogurt', 'toothpaste',
+  ].flatMap((id) => purchases(id, [90, 60, 30]))
+
+  it('caps replenishment so the other engines are reachable', () => {
+    const rail = buildSuggestions(overdue, [], [], 8, NOW)
+    const kinds = new Set(rail.map((s) => s.kind))
+
+    expect(rail).toHaveLength(8)
+    // Before quotas, replenishment filled all eight slots and this was 1.
+    expect(kinds.size).toBeGreaterThan(1)
+    expect(kinds.has('seasonal')).toBe(true)
+  })
+
+  it('gives every engine a seat when all three produce candidates', () => {
+    const rail = buildSuggestions(overdue, [listItem('pasta')], [], 8, NOW)
+    const byKind = rail.reduce<Record<string, number>>((acc, s) => {
+      acc[s.kind] = (acc[s.kind] ?? 0) + 1
+      return acc
+    }, {})
+
+    expect(byKind.complement).toBeGreaterThan(0)
+    expect(byKind.seasonal).toBeGreaterThan(0)
+    expect(byKind.replenishment).toBeGreaterThan(0)
+  })
+
+  it('backfills unused quota rather than returning a short rail', () => {
+    // No items on the list means no complements, so those slots must be reused.
+    const rail = buildSuggestions(overdue, [], [], 8, NOW)
+    expect(rail.filter((s) => s.kind === 'complement')).toHaveLength(0)
+    expect(rail).toHaveLength(8)
+  })
+
+  it('never repeats a suggestion across quota and backfill passes', () => {
+    const rail = buildSuggestions(overdue, [listItem('pasta')], [], 8, NOW)
+    expect(new Set(rail.map((s) => s.id)).size).toBe(rail.length)
+  })
+
+  it('honours dismissals', () => {
+    const first = buildSuggestions(overdue, [], [], 8, NOW)[0]
+    const rail = buildSuggestions(overdue, [], [first.id], 8, NOW)
+    expect(rail.map((s) => s.id)).not.toContain(first.id)
   })
 })
